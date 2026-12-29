@@ -98,81 +98,145 @@
 // ===================================================================
 // Builder
 
-interface Builder {
-  productPartA(): void;
-  productPartB(): void;
-  productPartC(): void;
-}
+// interface Builder {
+//   productPartA(): void;
+//   productPartB(): void;
+//   productPartC(): void;
+// }
 
-class Product1 {
-  public parts: string[] = [];
-  public listParts(): void {
-    console.log(this.parts.join(", "));
+// class Product1 {
+//   public parts: string[] = [];
+//   public listParts(): void {
+//     console.log(this.parts.join(", "));
+//   }
+// }
+
+// class ConcreteBuilder1 implements Builder {
+//   private product: Product1 | undefined;
+
+//   public reset(): void {
+//     this.product = new Product1();
+//   }
+
+//   constructor() {
+//     this.reset();
+//   }
+//   productPartA(): void {
+//     this.product?.parts.push("PartA1");
+//   }
+//   productPartB(): void {
+//     this.product?.parts.push("PartB1");
+//   }
+//   productPartC(): void {
+//     this.product?.parts.push("PartC1");
+//   }
+
+//   public getProduct(): Product1 {
+//     const result = this.product;
+//     this.reset();
+//     return result!;
+//   }
+// }
+
+// class Director {
+//   private builder: Builder | undefined;
+
+//   public setBuilder(builder: Builder): void {
+//     this.builder = builder;
+//   }
+
+//   public buildMinimalViableProduct(): void {
+//     this.builder?.productPartA();
+//   }
+
+//   public buildFulFeaturedProduct(): void {
+//     this.builder?.productPartA();
+//     this.builder?.productPartB();
+//     this.builder?.productPartC();
+//   }
+// }
+
+// function clientCode(director: Director) {
+//   const builder = new ConcreteBuilder1();
+//   director.setBuilder(builder);
+
+//   console.log("Standard basic product: ");
+//   director.buildMinimalViableProduct();
+//   builder.getProduct().listParts();
+
+//   console.log("Standard Full featured product: ");
+//   director.buildFulFeaturedProduct();
+//   builder.getProduct().listParts();
+
+//   console.log("Custom product: ");
+//   builder.productPartA();
+//   builder.productPartC();
+//   builder.getProduct().listParts();
+// }
+
+// const director = new Director();
+// clientCode(director);
+
+// =======================================================================
+// Prototype
+
+class ProtoType {
+  public primitive: any;
+  public component: object | undefined;
+  public circularReference: ComponentWithBackReference | undefined;
+
+  public clone(): this {
+    const clone = Object.create(this);
+
+    clone.component = Object.create(this.component!);
+
+    clone.circularReference = new ComponentWithBackReference(clone);
+
+    return clone;
   }
 }
 
-class ConcreteBuilder1 implements Builder {
-  private product: Product1 | undefined;
+class ComponentWithBackReference {
+  public prototype: any;
 
-  public reset(): void {
-    this.product = new Product1();
-  }
-
-  constructor() {
-    this.reset();
-  }
-  productPartA(): void {
-    this.product?.parts.push("PartA1");
-  }
-  productPartB(): void {
-    this.product?.parts.push("PartB1");
-  }
-  productPartC(): void {
-    this.product?.parts.push("PartC1");
-  }
-
-  public getProduct(): Product1 {
-    const result = this.product;
-    this.reset();
-    return result!;
+  constructor(proto: ProtoType) {
+    this.prototype = proto;
   }
 }
 
-class Director {
-  private builder: Builder | undefined;
+function clientCode() {
+  const p1 = new ProtoType();
+  p1.primitive = 245;
+  p1.component = new Date();
+  p1.circularReference = new ComponentWithBackReference(p1);
 
-  public setBuilder(builder: Builder): void {
-    this.builder = builder;
+  const p2 = p1.clone();
+  if (p1.primitive === p2.primitive) {
+    console.log(
+      "Primitive field values have been carried over to a clone. Yay!",
+    );
+  } else {
+    console.log("Primitive field values have not been copied. Booo!");
+  }
+  if (p1.component === p2.component) {
+    console.log("Simple component has not been cloned. Booo!");
+  } else {
+    console.log("Simple component has been cloned. Yay!");
   }
 
-  public buildMinimalViableProduct(): void {
-    this.builder?.productPartA();
+  if (p1.circularReference === p2.circularReference) {
+    console.log("Component with back reference has not been cloned. Booo!");
+  } else {
+    console.log("Component with back reference has been cloned. Yay!");
   }
 
-  public buildFulFeaturedProduct(): void {
-    this.builder?.productPartA();
-    this.builder?.productPartB();
-    this.builder?.productPartC();
+  if (p1.circularReference.prototype === p2.circularReference!.prototype) {
+    console.log(
+      "Component with back reference is linked to original object. Booo!",
+    );
+  } else {
+    console.log("Component with back reference is linked to the clone. Yay!");
   }
 }
 
-function clientCode(director: Director) {
-  const builder = new ConcreteBuilder1();
-  director.setBuilder(builder);
-
-  console.log("Standard basic product: ");
-  director.buildMinimalViableProduct();
-  builder.getProduct().listParts();
-
-  console.log("Standard Full featured product: ");
-  director.buildFulFeaturedProduct();
-  builder.getProduct().listParts();
-
-  console.log("Custom product: ");
-  builder.productPartA();
-  builder.productPartC();
-  builder.getProduct().listParts();
-}
-
-const director = new Director();
-clientCode(director);
+clientCode();
