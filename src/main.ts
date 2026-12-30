@@ -180,63 +180,118 @@
 // =======================================================================
 // Prototype
 
-class ProtoType {
-  public primitive: any;
-  public component: object | undefined;
-  public circularReference: ComponentWithBackReference | undefined;
+// class ProtoType {
+//   public primitive: any;
+//   public component: object | undefined;
+//   public circularReference: ComponentWithBackReference | undefined;
 
-  public clone(): this {
-    const clone = Object.create(this);
+//   public clone(): this {
+//     const clone = Object.create(this);
 
-    clone.component = Object.create(this.component!);
+//     clone.component = Object.create(this.component!);
 
-    clone.circularReference = new ComponentWithBackReference(clone);
+//     clone.circularReference = new ComponentWithBackReference(clone);
 
-    return clone;
-  }
+//     return clone;
+//   }
+// }
+
+// class ComponentWithBackReference {
+//   public prototype: any;
+
+//   constructor(proto: ProtoType) {
+//     this.prototype = proto;
+//   }
+// }
+
+// function clientCode() {
+//   const p1 = new ProtoType();
+//   p1.primitive = 245;
+//   p1.component = new Date();
+//   p1.circularReference = new ComponentWithBackReference(p1);
+
+//   const p2 = p1.clone();
+//   if (p1.primitive === p2.primitive) {
+//     console.log(
+//       "Primitive field values have been carried over to a clone. Yay!",
+//     );
+//   } else {
+//     console.log("Primitive field values have not been copied. Booo!");
+//   }
+//   if (p1.component === p2.component) {
+//     console.log("Simple component has not been cloned. Booo!");
+//   } else {
+//     console.log("Simple component has been cloned. Yay!");
+//   }
+
+//   if (p1.circularReference === p2.circularReference) {
+//     console.log("Component with back reference has not been cloned. Booo!");
+//   } else {
+//     console.log("Component with back reference has been cloned. Yay!");
+//   }
+
+//   if (p1.circularReference.prototype === p2.circularReference!.prototype) {
+//     console.log(
+//       "Component with back reference is linked to original object. Booo!",
+//     );
+//   } else {
+//     console.log("Component with back reference is linked to the clone. Yay!");
+//   }
+// }
+
+// clientCode();
+
+// =============================================================================================
+// Strategy
+
+interface IStrategy {
+  doAlgorithm(data: string[]): string[];
 }
 
-class ComponentWithBackReference {
-  public prototype: any;
+class Context {
+  private strategy: IStrategy;
 
-  constructor(proto: ProtoType) {
-    this.prototype = proto;
+  constructor(strategy: IStrategy) {
+    this.strategy = strategy;
   }
-}
 
-function clientCode() {
-  const p1 = new ProtoType();
-  p1.primitive = 245;
-  p1.component = new Date();
-  p1.circularReference = new ComponentWithBackReference(p1);
+  /**
+   * setStrategy
+   */
+  public setStrategy(strategy: IStrategy) {
+    this.strategy = strategy;
+  }
 
-  const p2 = p1.clone();
-  if (p1.primitive === p2.primitive) {
+  /**
+   * doSomeBusinessLogic
+   */
+  public doSomeBusinessLogic() {
     console.log(
-      "Primitive field values have been carried over to a clone. Yay!",
+      "Context: Sorting data using the strategy (not sure how it'll do it)",
     );
-  } else {
-    console.log("Primitive field values have not been copied. Booo!");
-  }
-  if (p1.component === p2.component) {
-    console.log("Simple component has not been cloned. Booo!");
-  } else {
-    console.log("Simple component has been cloned. Yay!");
-  }
-
-  if (p1.circularReference === p2.circularReference) {
-    console.log("Component with back reference has not been cloned. Booo!");
-  } else {
-    console.log("Component with back reference has been cloned. Yay!");
-  }
-
-  if (p1.circularReference.prototype === p2.circularReference!.prototype) {
-    console.log(
-      "Component with back reference is linked to original object. Booo!",
-    );
-  } else {
-    console.log("Component with back reference is linked to the clone. Yay!");
+    const result = this.strategy.doAlgorithm(["a", "b", "c", "d", "e"]);
+    console.log(result.join(","));
   }
 }
 
-clientCode();
+class ConcreteStrategyA implements IStrategy {
+  public doAlgorithm(data: string[]): string[] {
+    return data.sort();
+  }
+}
+
+class ConcreteStrategyB implements IStrategy {
+  doAlgorithm(data: string[]): string[] {
+    return data.reverse();
+  }
+}
+
+const context = new Context(new ConcreteStrategyA());
+console.log("Client: Strategy is set to normal sorting.");
+context.doSomeBusinessLogic();
+
+console.log(" ");
+
+console.log("Client: Strategy is set to reverse sorting.");
+context.setStrategy(new ConcreteStrategyB());
+context.doSomeBusinessLogic();
